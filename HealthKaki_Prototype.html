@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>HealthKaki × HealthHub Prototype</title>
+<style>
+  :root{
+    --teal:#39B6AE;
+    --green:#A4D65E;
+    --coral:#F88379;
+    --ink:#111827;
+    --text:#374151;
+    --muted:#6B7280;
+    --bg:#F7FAFA;
+    --card:#FFFFFF;
+    --shadow: 0 10px 25px rgba(0,0,0,0.08);
+    --radius: 18px;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;}
+  .app {
+    max-width: 420px;
+    height: 100vh;
+    margin: 0 auto;
+    background: linear-gradient(180deg,#ffffff 0%, #f8fbfb 100%);
+    display: flex; flex-direction: column;
+    border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;
+  }
+  .header {
+    display:flex; align-items:center; gap:.75rem;
+    padding: 14px 16px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--teal);
+    display:grid; place-items:center; color:#fff; font-weight:800; letter-spacing:.5px;
+    box-shadow: var(--shadow);
+  }
+  .brand {font-weight:800; color: var(--ink); font-size: 18px; line-height: 1.1;}
+  .sub {color: var(--muted); font-size: 12px; margin-top:2px;}
+  .langbar{
+    margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;
+  }
+  .chip{
+    border:1px solid #d1d5db; border-radius: 999px; padding:6px 10px; font-size:12px;
+    cursor:pointer; user-select:none; background:#fff;
+  }
+  .chip.active{ background: var(--teal); color:#fff; border-color: var(--teal); }
+  .content{ padding: 16px; overflow:auto; flex:1; }
+  .card{ background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding:16px; }
+  .grid{ display:grid; gap:14px; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background: var(--teal); color:#fff; padding:14px 16px; border-radius: 14px;
+    border:none; cursor:pointer; font-weight:700; font-size:16px; box-shadow: var(--shadow);
+  }
+  .btn.secondary{ background:#fff; color: var(--teal); border: 2px solid var(--teal); }
+  .btn.coral{ background: var(--coral); }
+  .btn.green{ background: var(--green); color:#0f3d2c; }
+  .list{ display:grid; gap:12px; }
+  .linkcard{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:#fff; border-radius:16px; padding:14px; box-shadow: var(--shadow);
+    cursor:pointer; border:1px solid #e5e7eb;
+  }
+  .linkcard .title{ font-weight:800; color:var(--ink);}
+  .hint{ color:var(--muted); font-size:12px; }
+  .pilltag{ font-size:12px; background:#ecfeff; color:#0e7490; padding:6px 10px; border-radius:999px; border:1px solid #a5f3fc; }
+  .toolbar{ display:flex; gap:10px; flex-wrap:wrap; }
+  .imgbox{ background: #f1f5f9; border:1px dashed #cbd5e1; border-radius: 16px; min-height: 160px; display:grid; place-items:center; color:#64748b; }
+  .row{ display:flex; gap:12px; align-items:center; }
+  .space{ height:8px; }
+  .nav{ position:sticky; bottom:0; background:#fff; padding:12px 16px; box-shadow: 0 -10px 20px rgba(0,0,0,.05); display:flex; gap:10px; }
+  .grow{ flex:1; }
+  .label{ font-size:12px; color: var(--muted); }
+  .value{ font-weight:800; color: var(--ink); }
+  .aud{ margin-left:auto; font-size:12px; color:#0ea5e9; cursor:default; }
+  .titlexl{ font-weight:800; color:var(--ink); font-size:20px; }
+  .ok{ color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:4px 10px; border-radius:999px; font-size:12px; }
+  .err{ color:#7f1d1d; background:#fef2f2; border:1px solid #fecaca; padding:4px 10px; border-radius:999px; font-size:12px; }
+  .hidden{ display:none !important; }
+  .note{ font-size:12px; color:#6b7280; }
+  /* simulated phone frame when opened on desktop */
+  @media (min-width: 520px){
+    body{ display:grid; place-items:center; height:100vh; }
+    .app{ border-radius: 30px; box-shadow: 0 40px 80px rgba(0,0,0,.15); overflow:hidden; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="header">
+    <div class="logo">HK</div>
+    <div>
+      <div class="brand" id="brandText">HealthHub • HealthKaki</div>
+      <div class="sub" id="brandSub">Smart medication helper</div>
+    </div>
+    <div class="langbar" id="langbar">
+      <div class="chip active" data-lang="en">EN</div>
+      <div class="chip" data-lang="zh">中文</div>
+      <div class="chip" data-lang="ms">BM</div>
+      <div class="chip" data-lang="ta">தமிழ்</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- SCREEN: HOME -->
+    <div id="screen-home" class="grid">
+      <div class="card grid">
+        <div class="titlexl" data-i18n="home.title">Your HealthHub</div>
+        <div class="hint" data-i18n="home.hint">Quick access to trusted tools</div>
+        <div class="list">
+          <div class="linkcard" onclick="goto('capture')">
+            <div>
+              <div class="title" data-i18n="home.healthkaki">HealthKaki • Identify Pills</div>
+              <div class="hint" data-i18n="home.desc">Snap & recognize your medicine instantly</div>
+            </div>
+            <span class="pilltag" data-i18n="home.quicklink">Quick Link</span>
+          </div>
+          <div class="linkcard" onclick="goto('notifications')">
+            <div>
+              <div class="title" data-i18n="home.reminders">Reminders & Notifications</div>
+              <div class="hint" data-i18n="home.reminders_desc">Dosage reminders and refill alerts</div>
+            </div>
+            <span class="pilltag">8:00 AM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: CAPTURE -->
+    <div id="screen-capture" class="grid hidden">
+      <div class="card grid">
+        <div class="titlexl" data-i18n="cap.title">Take a picture of your medicine</div>
+        <div class="hint" data-i18n="cap.hint">Ensure good lighting and a clear view of all pills</div>
+        <div class="imgbox">📷 <span data-i18n="cap.frame">Camera frame preview (simulated)</span></div>
+        <div class="toolbar">
+          <button class="btn" onclick="goto('result')">🔍 <span data-i18n="cap.capture">Capture & Identify</span></button>
+          <button class="btn secondary" onclick="goto('home')">← <span data-i18n="cap.back">Back</span></button>
+          <button class="btn coral" onclick="goto('error')">⚠️ <span data-i18n="cap.simerr">Simulate Error</span></button>
+        </div>
+        <div class="note" data-i18n="cap.note">Tip: You can try different angles if not detected.</div>
+      </div>
+    </div>
+
+    <!-- SCREEN: RESULT -->
+    <div id="screen-result" class="grid hidden">
+      <div class="card grid">
+        <div class="row">
+          <div class="titlexl" data-i18n="res.title">Identification Result</div>
+          <span class="ok" data-i18n="res.conf">Confidence: High</span>
+        </div>
+        <div class="imgbox">💊 <span data-i18n="res.detected">Detected pills with labels (simulated)</span></div>
+        <div class="space"></div>
+        <div class="grid" style="gap:8px;">
+          <div class="row">
+            <div class="label" data-i18n="res.name_label">Name</div>
+            <div class="value" id="drugName">Losartan</div>
+            <div class="aud">🔈</div>
+          </div>
+          <div class="row">
+            <div class="label" data-i18n="res.dose_label">Dosage</div>
+            <div class="value" id="drugDose">50 mg</div>
+            <div class="aud">🔈</div>
+          </div>
+          <div class="row">
+            <div class="label" data-i18n="res.use_label">Use</div>
+            <div class="value" id="drugUse" data-i18n="res.use_value">Blood pressure control</div>
+            <div class="aud">🔈</div>
+          </div>
+          <div class="row">
+            <div class="label" data-i18n="res.warn_label">Warnings</div>
+            <div class="value" id="drugWarn" data-i18n="res.warn_value">Avoid during pregnancy; may cause dizziness</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn secondary" onclick="goto('capture')">← <span data-i18n="nav.resnap">Re-snap</span></button>
+        <div class="grow"></div>
+        <button class="btn green" onclick="goto('home')">✅ <span data-i18n="nav.done">Done</span></button>
+      </div>
+    </div>
+
+    <!-- SCREEN: ERROR -->
+    <div id="screen-error" class="grid hidden">
+      <div class="card grid">
+        <div class="row">
+          <div class="titlexl">😕 <span data-i18n="err.title">We couldn’t identify your pills</span></div>
+          <span class="err" data-i18n="err.tip">Try again with better lighting</span>
+        </div>
+        <div class="imgbox">🧪 <span data-i18n="err.box">No match found (simulated)</span></div>
+        <div class="space"></div>
+        <div class="toolbar">
+          <button class="btn" onclick="goto('teleconsult')">🎧 <span data-i18n="err.call">Call Pharmacist</span></button>
+          <button class="btn secondary" onclick="goto('capture')">← <span data-i18n="cap.back">Back</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: TELECONSULT -->
+    <div id="screen-teleconsult" class="grid hidden">
+      <div class="card grid">
+        <div class="titlexl" data-i18n="tel.title">Teleconsultation</div>
+        <div class="imgbox">👩‍⚕️ <span data-i18n="tel.video">Pharmacist video window (simulated)</span></div>
+        <div class="space"></div>
+        <div class="toolbar">
+          <button class="btn coral" onclick="goto('home')">⛔ <span data-i18n="tel.end">End Call</span></button>
+          <button class="btn secondary" onclick="goto('error')">← <span data-i18n="cap.back">Back</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: NOTIFICATIONS -->
+    <div id="screen-notifications" class="grid hidden">
+      <div class="card grid">
+        <div class="titlexl" data-i18n="not.title">In‑App Notifications</div>
+        <div class="list">
+          <div class="linkcard" onclick="goto('result')">
+            <div>
+              <div class="title"><b>08:00 AM</b> • <span data-i18n="not.take">Take Losartan</span></div>
+              <div class="hint" data-i18n="not.details">1 tablet • with water • after breakfast</div>
+            </div>
+            <span class="pilltag">💊</span>
+          </div>
+          <div class="linkcard" onclick="goto('result')">
+            <div>
+              <div class="title"><b>08:00 PM</b> • <span data-i18n="not.take">Take Losartan</span></div>
+              <div class="hint" data-i18n="not.details">1 tablet • with water • after dinner</div>
+            </div>
+            <span class="pilltag">⏰</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn secondary" onclick="goto('home')">← <span data-i18n="cap.back">Back</span></button>
+        <div class="grow"></div>
+        <button class="btn" onclick="goto('result')">🔎 <span data-i18n="not.open">Open medication</span></button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="nav">
+    <button class="btn secondary" onclick="goto('home')">🏠 <span data-i18n="nav.home">Home</span></button>
+    <button class="btn" onclick="goto('capture')">📷 <span data-i18n="nav.capture">Capture</span></button>
+    <button class="btn" onclick="goto('notifications')">🔔 <span data-i18n="nav.notify">Notify</span></button>
+  </div>
+</div>
+
+<script>
+const screens = ['home','capture','result','error','teleconsult','notifications'];
+function goto(name){
+  screens.forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+  });
+  // header brand text switch (HealthHub on home; HealthKaki elsewhere)
+  document.getElementById('brandText').textContent = (name==='home' ? 'HealthHub • HealthKaki' : 'HealthKaki');
+  document.getElementById('brandSub').textContent  = (name==='home' ? i18n(currentLang,'brand.hh') : i18n(currentLang,'brand.hk'));
+}
+
+// i18n dictionary
+const dict = {
+  en:{
+    "brand.hh":"Smart medication helper",
+    "brand.hk":"Snap, identify, understand",
+    "home.title":"Your HealthHub",
+    "home.hint":"Quick access to trusted tools",
+    "home.healthkaki":"HealthKaki • Identify Pills",
+    "home.desc":"Snap & recognize your medicine instantly",
+    "home.quicklink":"Quick Link",
+    "home.reminders":"Reminders & Notifications",
+    "home.reminders_desc":"Dosage reminders and refill alerts",
+
+    "cap.title":"Take a picture of your medicine",
+    "cap.hint":"Ensure good lighting and a clear view of all pills",
+    "cap.frame":"Camera frame preview (simulated)",
+    "cap.capture":"Capture & Identify",
+    "cap.back":"Back",
+    "cap.simerr":"Simulate Error",
+    "cap.note":"Tip: You can try different angles if not detected.",
+
+    "res.title":"Identification Result",
+    "res.conf":"Confidence: High",
+    "res.detected":"Detected pills with labels (simulated)",
+    "res.name_label":"Name",
+    "res.dose_label":"Dosage",
+    "res.use_label":"Use",
+    "res.use_value":"Blood pressure control",
+    "res.warn_label":"Warnings",
+    "res.warn_value":"Avoid during pregnancy; may cause dizziness",
+
+    "err.title":"We couldn’t identify your pills",
+    "err.tip":"Try again with better lighting",
+    "err.box":"No match found (simulated)",
+    "err.call":"Call Pharmacist",
+
+    "tel.title":"Teleconsultation",
+    "tel.video":"Pharmacist video window (simulated)",
+    "tel.end":"End Call",
+
+    "not.title":"In‑App Notifications",
+    "not.take":"Take Losartan",
+    "not.details":"1 tablet • with water • after breakfast",
+    "not.open":"Open medication",
+
+    "nav.home":"Home",
+    "nav.capture":"Capture",
+    "nav.notify":"Notify",
+    "nav.resnap":"Re-snap",
+    "nav.done":"Done"
+  },
+  zh:{
+    "brand.hh":"智慧用药助手",
+    "brand.hk":"拍照识别，了解药物",
+    "home.title":"您的健康平台",
+    "home.hint":"快速进入可信工具",
+    "home.healthkaki":"HealthKaki • 识别药物",
+    "home.desc":"拍照即可识别您的药品",
+    "home.quicklink":"快捷入口",
+    "home.reminders":"提醒与通知",
+    "home.reminders_desc":"用药提醒与补药提示",
+
+    "cap.title":"拍摄药品照片",
+    "cap.hint":"请确保光线良好并清晰拍到药片",
+    "cap.frame":"相机取景框（模拟）",
+    "cap.capture":"拍摄并识别",
+    "cap.back":"返回",
+    "cap.simerr":"模拟错误",
+    "cap.note":"提示：未识别可尝试不同角度。",
+
+    "res.title":"识别结果",
+    "res.conf":"置信度：高",
+    "res.detected":"已标注药片（模拟）",
+    "res.name_label":"名称",
+    "res.dose_label":"剂量",
+    "res.use_label":"用途",
+    "res.use_value":"降血压",
+    "res.warn_label":"警示",
+    "res.warn_value":"孕期避免使用；可能引起头晕",
+
+    "err.title":"未能识别您的药片",
+    "err.tip":"请在更好光线下重试",
+    "err.box":"未找到匹配（模拟）",
+    "err.call":"联系药师",
+
+    "tel.title":"远程咨询",
+    "tel.video":"药师视频窗口（模拟）",
+    "tel.end":"结束通话",
+
+    "not.title":"应用内通知",
+    "not.take":"服用洛沙坦",
+    "not.details":"1 片 • 温水送服 • 早餐后",
+    "not.open":"打开药品信息",
+
+    "nav.home":"主页",
+    "nav.capture":"拍摄",
+    "nav.notify":"通知",
+    "nav.resnap":"重新拍摄",
+    "nav.done":"完成"
+  },
+  ms:{
+    "brand.hh":"Pembantu ubat pintar",
+    "brand.hk":"Ambil gambar & kenal pasti",
+    "home.title":"HealthHub Anda",
+    "home.hint":"Akses pantas ke alat dipercayai",
+    "home.healthkaki":"HealthKaki • Kenal Pasti Ubat",
+    "home.desc":"Ambil gambar & kenal pasti ubat anda",
+    "home.quicklink":"Pautan Pantas",
+    "home.reminders":"Peringatan & Notifikasi",
+    "home.reminders_desc":"Peringatan dos dan amaran isian semula",
+
+    "cap.title":"Ambil gambar ubat anda",
+    "cap.hint":"Pastikan pencahayaan baik dan semua pil jelas",
+    "cap.frame":"Pratonton bingkai kamera (simulasi)",
+    "cap.capture":"Ambil & Kenal Pasti",
+    "cap.back":"Kembali",
+    "cap.simerr":"Simulasi Ralat",
+    "cap.note":"Petua: Cuba sudut lain jika tidak dikesan.",
+
+    "res.title":"Keputusan Pengenalan",
+    "res.conf":"Keyakinan: Tinggi",
+    "res.detected":"Pil dikesan dengan label (simulasi)",
+    "res.name_label":"Nama",
+    "res.dose_label":"Dos",
+    "res.use_label":"Kegunaan",
+    "res.use_value":"Kawalan tekanan darah",
+    "res.warn_label":"Amaran",
+    "res.warn_value":"Elakkan semasa hamil; boleh menyebabkan pening",
+
+    "err.title":"Kami tidak dapat mengenal pasti pil anda",
+    "err.tip":"Cuba lagi dengan pencahayaan lebih baik",
+    "err.box":"Tiada padanan ditemui (simulasi)",
+    "err.call":"Hubungi Ahli Farmasi",
+
+    "tel.title":"Telekonsultasi",
+    "tel.video":"Tetingkap video ahli farmasi (simulasi)",
+    "tel.end":"Tamat Panggilan",
+
+    "not.title":"Notifikasi Dalam Aplikasi",
+    "not.take":"Ambil Losartan",
+    "not.details":"1 tablet • dengan air • selepas sarapan",
+    "not.open":"Buka ubat",
+
+    "nav.home":"Laman Utama",
+    "nav.capture":"Ambil Gambar",
+    "nav.notify":"Notifikasi",
+    "nav.resnap":"Ambil Semula",
+    "nav.done":"Selesai"
+  },
+  ta:{
+    "brand.hh":"சிறந்த மருந்து உதவி",
+    "brand.hk":"படமெடுத்து அறியுங்கள்",
+    "home.title":"உங்கள் ஹெல்த்ஹப்",
+    "home.hint":"நம்பகமான கருவிகளுக்கு விரைவு அணுகல்",
+    "home.healthkaki":"HealthKaki • மாத்திரை அடையாளம்",
+    "home.desc":"படம் எடுத்து உங்கள் மருந்தை அறியுங்கள்",
+    "home.quicklink":"விரைவு இணைப்பு",
+    "home.reminders":"நினைவூட்டல்கள் & அறிவிப்புகள்",
+    "home.reminders_desc":"அளவு நினைவூட்டல்கள் மற்றும் ரீபில் எச்சரிக்கை",
+
+    "cap.title":"உங்கள் மருந்தின் புகைப்படம் எடுக்கவும்",
+    "cap.hint":"சிறந்த வெளிச்சம் மற்றும் தெளிவான காட்சி உறுதி செய்யவும்",
+    "cap.frame":"கேமரா முன்னோட்டம் (நகல்)",
+    "cap.capture":"படமெடுத்து அறிய",
+    "cap.back":"பின்",
+    "cap.simerr":"பிழை நிகழ்வு",
+    "cap.note":"காணப்படாவிட்டால் வேறு கோணத்தில் முயற்சிக்கவும்.",
+
+    "res.title":"அடையாள முடிவு",
+    "res.conf":"நம்பிக்கை: உயர்ந்தது",
+    "res.detected":"லேபிள் செய்யப்பட்ட மாத்திரைகள் (நகல்)",
+    "res.name_label":"பெயர்",
+    "res.dose_label":"அளவு",
+    "res.use_label":"பயன்",
+    "res.use_value":"இரத்த அழுத்த கட்டுப்பாடு",
+    "res.warn_label":"எச்சரிக்கை",
+    "res.warn_value":"கர்ப்ப காலத்தில் தவிர்க்கவும்; மயக்கம் ஏற்படலாம்",
+
+    "err.title":"உங்கள் மாத்திரைகளை அடையாளம் காண முடியவில்லை",
+    "err.tip":"சிறந்த வெளிச்சத்தில் மீண்டும் முயலவும்",
+    "err.box":"பொருந்தவில்லை (நகல்)",
+    "err.call":"மருந்தாளர் அழைப்பு",
+
+    "tel.title":"தொலை ஆலோசனை",
+    "tel.video":"மருந்தாளர் வீடியோ சாளரம் (நகல்)",
+    "tel.end":"அழைப்பை முடி",
+
+    "not.title":"செயலியில் அறிவிப்புகள்",
+    "not.take":"லோசார்டன் எடுத்துக்கொள்ளவும்",
+    "not.details":"1 மாத்திரை • தண்ணீர் உடன் • காலை உணவுக்குப் பின்",
+    "not.open":"மருந்தை திற",
+
+    "nav.home":"முகப்பு",
+    "nav.capture":"படமெடு",
+    "nav.notify":"அறிவிப்பு",
+    "nav.resnap":"மீண்டும் படமெடு",
+    "nav.done":"முடிந்தது"
+  }
+};
+
+let currentLang = 'en';
+function i18n(lang, key){
+  return (dict[lang] && dict[lang][key]) ? dict[lang][key] : dict['en'][key] || key;
+}
+function setLang(lang){
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    el.textContent = i18n(lang,key);
+  });
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.lang===lang));
+  // update brand sub based on current screen
+  const visible = screens.find(s=>!document.getElementById('screen-'+s).classList.contains('hidden'));
+  document.getElementById('brandSub').textContent = (visible==='home' ? i18n(lang,'brand.hh') : i18n(lang,'brand.hk'));
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setLang(c.dataset.lang)));
+goto('home'); setLang('en');
+</script>
+</body>
+</html>
